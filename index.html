@@ -1,0 +1,798 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>School Van Manager - Fee & Driver Demo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Hide scrollbar for horizontal filter chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- App Shell (Centered Mobile Container on Desktop) -->
+  <div class="mx-auto max-w-md min-h-screen bg-slate-50 shadow-xl flex flex-col relative pb-20">
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-indigo-700 to-indigo-900 text-white px-4 pt-5 pb-4 sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+            <span>🚐</span> School Van Manager
+          </h1>
+          <p class="text-xs text-indigo-200 mt-0.5" id="headerSubtitle">Demo Mode • Auto-saved on device</p>
+        </div>
+        <button onclick="resetDemoData()" title="Reset Demo Data" class="text-xs bg-white/15 hover:bg-white/25 active:scale-95 transition px-2.5 py-1.5 rounded-lg flex items-center gap-1 font-medium">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 px-4 py-4 space-y-4">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="space-y-4">
+        <!-- Summary Cards Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Active Students</span>
+              <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-2xl font-bold text-slate-800 mt-1" id="stat-total-students">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">4 Vans / Drivers</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Collected</span>
+              <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+                <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-2xl font-bold text-emerald-600 mt-1" id="stat-collected">₹0</p>
+            <p class="text-[11px] text-emerald-600/80 mt-0.5" id="stat-paid-count">0 students paid</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Pending Fees</span>
+              <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-2xl font-bold text-amber-600 mt-1" id="stat-pending">₹0</p>
+            <p class="text-[11px] text-amber-600/80 mt-0.5" id="stat-pending-count">0 students pending</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Overdue</span>
+              <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600">
+                <i data-lucide="alert-circle" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p class="text-2xl font-bold text-rose-600 mt-1" id="stat-overdue-count">0</p>
+            <p class="text-[11px] text-rose-500 mt-0.5" id="stat-overdue-hint">Due date passed</p>
+          </div>
+        </div>
+
+        <!-- Quick Filter Bar for Dashboard -->
+        <div class="flex items-center justify-between pt-1">
+          <h2 class="text-sm font-bold text-slate-800">Fees Follow-up List</h2>
+          <div class="flex bg-slate-200/80 p-0.5 rounded-xl text-xs font-semibold">
+            <button onclick="setDashFilter('all-pending')" id="dash-filter-all-pending" class="px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition">
+              All Pending
+            </button>
+            <button onclick="setDashFilter('overdue')" id="dash-filter-overdue" class="px-2.5 py-1 rounded-lg text-slate-600 transition">
+              Overdue
+            </button>
+          </div>
+        </div>
+
+        <!-- Pending / Overdue List -->
+        <div id="dashboard-pending-list" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: STUDENTS ==================== -->
+      <section id="tab-students" class="space-y-3 hidden">
+        <!-- Top Action Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Students List</h2>
+            <p class="text-xs text-slate-500" id="students-count-label">Showing 0 students</p>
+          </div>
+          <button onclick="openAddStudentModal()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Student
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="student-search"
+            oninput="renderStudents()"
+            placeholder="Naam, school ya mobile number search karein..."
+            class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+
+        <!-- Filters Row -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="filter-driver" onchange="renderStudents()" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Drivers (Sabhi Van)</option>
+          </select>
+
+          <select id="filter-timing" onchange="renderStudents()" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Timings (Shift)</option>
+            <option value="Morning 7:00-12:00">🌅 Morning (7-12)</option>
+            <option value="Afternoon 12:00-5:00">☀️ Afternoon (12-5)</option>
+            <option value="Evening">🌇 Evening</option>
+          </select>
+        </div>
+
+        <!-- Active / Left Toggle -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setStudentStatusFilter('Active')" id="status-btn-Active" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap">
+            Active Students
+          </button>
+          <button onclick="setStudentStatusFilter('Left')" id="status-btn-Left" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">
+            Left / Removed
+          </button>
+          <button onclick="setStudentFeeFilter('Pending')" id="fee-chip-Pending" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-amber-700 border border-amber-200 whitespace-nowrap">
+            Pending Only
+          </button>
+        </div>
+
+        <!-- Students Card List -->
+        <div id="students-list" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: DRIVERS ==================== -->
+      <section id="tab-drivers" class="space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Drivers & Salary</h2>
+            <p class="text-xs text-slate-500">Route-wise fees aur driver payment status</p>
+          </div>
+          <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">4 Vans</span>
+        </div>
+
+        <!-- Drivers Cards Container -->
+        <div id="drivers-list" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-indigo-600 font-semibold transition">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[11px]">Dashboard</span>
+      </button>
+      <button onclick="switchTab('students')" id="nav-students" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="text-[11px]">Students</span>
+      </button>
+      <button onclick="switchTab('drivers')" id="nav-drivers" class="flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <i data-lucide="car" class="w-5 h-5"></i>
+        <span class="text-[11px]">Drivers</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ==================== ADD STUDENT MODAL ==================== -->
+  <div id="addStudentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">Naya Student Add Karein</h3>
+          <p class="text-xs text-slate-500">Details bharein aur Save karein</p>
+        </div>
+        <button onclick="closeAddStudentModal()" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="addStudentForm" onsubmit="handleAddStudent(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Student Name *</label>
+          <input type="text" id="form-name" required placeholder="e.g. Aarav Patil" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Parent Mobile *</label>
+            <input type="tel" id="form-phone" required pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">School Name *</label>
+            <input type="text" id="form-school" required placeholder="e.g. St. Mary School" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">School Timing / Shift *</label>
+            <select id="form-timing" required class="w-full border border-slate-200 rounded-xl px-2.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Morning 7:00-12:00">Morning (7-12)</option>
+              <option value="Afternoon 12:00-5:00">Afternoon (12-5)</option>
+              <option value="Evening">Evening</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Assign Driver *</label>
+            <select id="form-driver" required class="w-full border border-slate-200 rounded-xl px-2.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Fee (₹) *</label>
+            <input type="number" id="form-fee" required min="100" step="50" value="1000" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Due Date (Day 1-31) *</label>
+            <input type="number" id="form-due" required min="1" max="31" value="10" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeAddStudentModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-sm">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm">
+            Save Student
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 hidden transition-opacity duration-200">
+    Saved!
+  </div>
+
+  <script>
+    // =========================================================================
+    // INITIAL SAMPLE DATA (4 Drivers, 20 Students - 5 per Driver)
+    // =========================================================================
+    const STORAGE_KEY_DRIVERS = 'van_demo_drivers_v1';
+    const STORAGE_KEY_STUDENTS = 'van_demo_students_v1';
+
+    const DEFAULT_DRIVERS = [
+      { id: 'd1', name: 'Rajesh Yadav', vehicle: 'MH-04-AB-1234', salary: 12000, salaryStatus: 'Paid' },
+      { id: 'd2', name: 'Suresh Verma', vehicle: 'MH-04-CD-5678', salary: 12000, salaryStatus: 'Pending' },
+      { id: 'd3', name: 'Ramesh Sharma', vehicle: 'MH-04-EF-9012', salary: 11000, salaryStatus: 'Paid' },
+      { id: 'd4', name: 'Mukesh Patel', vehicle: 'MH-04-GH-3456', salary: 12000, salaryStatus: 'Pending' }
+    ];
+
+    const DEFAULT_STUDENTS = [
+      // Driver 1: Rajesh Yadav (5 students)
+      { id: 's1', name: 'Aarav Patil', parentPhone: '9820112233', school: 'St. Mary High School', timing: 'Morning 7:00-12:00', driverId: 'd1', monthlyFee: 1000, dueDate: 5, status: 'Active', feeStatus: 'Paid' },
+      { id: 's2', name: 'Ananya Deshmukh', parentPhone: '9820112244', school: 'St. Mary High School', timing: 'Morning 7:00-12:00', driverId: 'd1', monthlyFee: 1000, dueDate: 10, status: 'Active', feeStatus: 'Pending' },
+      { id: 's3', name: 'Rohan Joshi', parentPhone: '9820112255', school: 'DAV Public School', timing: 'Afternoon 12:00-5:00', driverId: 'd1', monthlyFee: 1100, dueDate: 5, status: 'Active', feeStatus: 'Pending' }, // Overdue
+      { id: 's4', name: 'Sneha Kulkarni', parentPhone: '9820112266', school: 'DAV Public School', timing: 'Afternoon 12:00-5:00', driverId: 'd1', monthlyFee: 900, dueDate: 15, status: 'Active', feeStatus: 'Paid' },
+      { id: 's5', name: 'Kabir Mehta', parentPhone: '9820112277', school: 'Bright Tuition', timing: 'Evening', driverId: 'd1', monthlyFee: 800, dueDate: 10, status: 'Active', feeStatus: 'Pending' },
+
+      // Driver 2: Suresh Verma (5 students)
+      { id: 's6', name: 'Priya Singh', parentPhone: '9833221101', school: 'New Horizon School', timing: 'Morning 7:00-12:00', driverId: 'd2', monthlyFee: 1200, dueDate: 5, status: 'Active', feeStatus: 'Paid' },
+      { id: 's7', name: 'Vivaan Gupta', parentPhone: '9833221102', school: 'New Horizon School', timing: 'Morning 7:00-12:00', driverId: 'd2', monthlyFee: 1200, dueDate: 10, status: 'Active', feeStatus: 'Pending' }, // Overdue
+      { id: 's8', name: 'Diya Nair', parentPhone: '9833221103', school: 'Holy Cross Convent', timing: 'Afternoon 12:00-5:00', driverId: 'd2', monthlyFee: 1000, dueDate: 15, status: 'Active', feeStatus: 'Pending' },
+      { id: 's9', name: 'Arjun Yadav', parentPhone: '9833221104', school: 'Holy Cross Convent', timing: 'Afternoon 12:00-5:00', driverId: 'd2', monthlyFee: 900, dueDate: 5, status: 'Active', feeStatus: 'Paid' },
+      { id: 's10', name: 'Meera Iyer', parentPhone: '9833221105', school: 'Vasant Vihar School', timing: 'Morning 7:00-12:00', driverId: 'd2', monthlyFee: 1100, dueDate: 10, status: 'Active', feeStatus: 'Paid' },
+
+      // Driver 3: Ramesh Sharma (5 students)
+      { id: 's11', name: 'Ishaan Sawant', parentPhone: '9892445501', school: 'Saraswati Vidyalaya', timing: 'Morning 7:00-12:00', driverId: 'd3', monthlyFee: 850, dueDate: 5, status: 'Active', feeStatus: 'Pending' }, // Overdue
+      { id: 's12', name: 'Kavya Pawar', parentPhone: '9892445502', school: 'Saraswati Vidyalaya', timing: 'Morning 7:00-12:00', driverId: 'd3', monthlyFee: 850, dueDate: 10, status: 'Active', feeStatus: 'Paid' },
+      { id: 's13', name: 'Aditya Shinde', parentPhone: '9892445503', school: 'Little Flower School', timing: 'Afternoon 12:00-5:00', driverId: 'd3', monthlyFee: 1000, dueDate: 15, status: 'Active', feeStatus: 'Paid' },
+      { id: 's14', name: 'Tanvi More', parentPhone: '9892445504', school: 'Little Flower School', timing: 'Evening', driverId: 'd3', monthlyFee: 800, dueDate: 5, status: 'Active', feeStatus: 'Pending' },
+      { id: 's15', name: 'Siddharth Rao', parentPhone: '9892445505', school: 'Saraswati Vidyalaya', timing: 'Morning 7:00-12:00', driverId: 'd3', monthlyFee: 950, dueDate: 10, status: 'Active', feeStatus: 'Paid' },
+
+      // Driver 4: Mukesh Patel (5 students)
+      { id: 's16', name: 'Neha Chavan', parentPhone: '9867009901', school: 'Ryan International', timing: 'Morning 7:00-12:00', driverId: 'd4', monthlyFee: 1200, dueDate: 5, status: 'Active', feeStatus: 'Paid' },
+      { id: 's17', name: 'Omkar Bhosale', parentPhone: '9867009902', school: 'Ryan International', timing: 'Morning 7:00-12:00', driverId: 'd4', monthlyFee: 1200, dueDate: 10, status: 'Active', feeStatus: 'Pending' },
+      { id: 's18', name: 'Riya Kapoor', parentPhone: '9867009903', school: 'Podar International', timing: 'Afternoon 12:00-5:00', driverId: 'd4', monthlyFee: 1100, dueDate: 15, status: 'Active', feeStatus: 'Paid' },
+      { id: 's19', name: 'Karan Malhotra', parentPhone: '9867009904', school: 'Podar International', timing: 'Afternoon 12:00-5:00', driverId: 'd4', monthlyFee: 1100, dueDate: 5, status: 'Active', feeStatus: 'Pending' }, // Overdue
+      { id: 's20', name: 'Pooja Shetty', parentPhone: '9867009905', school: 'Apex Classes', timing: 'Evening', driverId: 'd4', monthlyFee: 900, dueDate: 10, status: 'Active', feeStatus: 'Pending' }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    let drivers = [];
+    let students = [];
+    let currentTab = 'dashboard';
+    let dashFilter = 'all-pending'; // 'all-pending' | 'overdue'
+    let studentStatusFilter = 'Active'; // 'Active' | 'Left'
+    let studentPendingOnly = false;
+
+    // Load from localStorage or seed defaults
+    function loadData() {
+      const savedDrivers = localStorage.getItem(STORAGE_KEY_DRIVERS);
+      const savedStudents = localStorage.getItem(STORAGE_KEY_STUDENTS);
+      drivers = savedDrivers ? JSON.parse(savedDrivers) : JSON.parse(JSON.stringify(DEFAULT_DRIVERS));
+      students = savedStudents ? JSON.parse(savedStudents) : JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_DRIVERS, JSON.stringify(drivers));
+      localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
+    }
+
+    function resetDemoData() {
+      if (confirm('Kya aap demo data ko reset karna chahte hain?')) {
+        drivers = JSON.parse(JSON.stringify(DEFAULT_DRIVERS));
+        students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+        saveData();
+        populateDriverDropdowns();
+        renderAll();
+        showToast('Demo data reset ho gaya!');
+      }
+    }
+
+    // Helper: Check if a pending student is overdue based on today's date
+    function isOverdue(student) {
+      if (student.status !== 'Active' || student.feeStatus === 'Paid') return false;
+      const todayDay = new Date().getDate();
+      return student.dueDate < todayDay;
+    }
+
+    function getDriverName(driverId) {
+      const d = drivers.find(x => x.id === driverId);
+      return d ? d.name : 'Unknown';
+    }
+
+    function formatINR(num) {
+      return '₹' + Number(num).toLocaleString('en-IN');
+    }
+
+    function getTimingBadge(timing) {
+      if (timing.includes('Morning')) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">🌅 Morning 7-12</span>`;
+      }
+      if (timing.includes('Afternoon')) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">☀️ Afternoon 12-5</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">🌇 Evening</span>`;
+    }
+
+    function getWhatsAppLink(student) {
+      const msg = `Namaste, ${student.name} ki school van fees ₹${student.monthlyFee} pending hai (Due Date: har mahine ki ${student.dueDate} tarikh). Kripya jaldi payment karein. Dhanyavaad!`;
+      return `https://wa.me/91${student.parentPhone}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // NAVIGATION & FILTERS
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['dashboard', 'students', 'drivers'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          navBtn.classList.add('text-indigo-600', 'font-semibold');
+          navBtn.classList.remove('text-slate-400', 'font-medium');
+        } else {
+          navBtn.classList.remove('text-indigo-600', 'font-semibold');
+          navBtn.classList.add('text-slate-400', 'font-medium');
+        }
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDashFilter(filter) {
+      dashFilter = filter;
+      const allBtn = document.getElementById('dash-filter-all-pending');
+      const overBtn = document.getElementById('dash-filter-overdue');
+      if (filter === 'all-pending') {
+        allBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        overBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 transition';
+      } else {
+        overBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-rose-600 shadow-sm transition';
+        allBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 transition';
+      }
+      renderDashboard();
+    }
+
+    function setStudentStatusFilter(status) {
+      studentStatusFilter = status;
+      const activeBtn = document.getElementById('status-btn-Active');
+      const leftBtn = document.getElementById('status-btn-Left');
+      if (status === 'Active') {
+        activeBtn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap';
+        leftBtn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap';
+      } else {
+        leftBtn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-white shadow-sm whitespace-nowrap';
+        activeBtn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap';
+      }
+      renderStudents();
+    }
+
+    function setStudentFeeFilter() {
+      studentPendingOnly = !studentPendingOnly;
+      const chip = document.getElementById('fee-chip-Pending');
+      if (studentPendingOnly) {
+        chip.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500 text-white shadow-sm whitespace-nowrap';
+      } else {
+        chip.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-amber-700 border border-amber-200 whitespace-nowrap';
+      }
+      renderStudents();
+    }
+
+    function viewDriverPending(driverId) {
+      document.getElementById('filter-driver').value = driverId;
+      studentStatusFilter = 'Active';
+      studentPendingOnly = true;
+      // Update chip visuals
+      document.getElementById('status-btn-Active').className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap';
+      document.getElementById('status-btn-Left').className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap';
+      document.getElementById('fee-chip-Pending').className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500 text-white shadow-sm whitespace-nowrap';
+      switchTab('students');
+    }
+
+    // =========================================================================
+    // ACTIONS
+    // =========================================================================
+    function toggleFeeStatus(studentId) {
+      const s = students.find(x => x.id === studentId);
+      if (!s) return;
+      s.feeStatus = s.feeStatus === 'Paid' ? 'Pending' : 'Paid';
+      saveData();
+      renderAll();
+      showToast(`${s.name}: Fee marked ${s.feeStatus}`);
+    }
+
+    function toggleStudentLeft(studentId) {
+      const s = students.find(x => x.id === studentId);
+      if (!s) return;
+      if (s.status === 'Active') {
+        s.status = 'Left';
+        showToast(`${s.name} ko Left mark kar diya`);
+      } else {
+        s.status = 'Active';
+        showToast(`${s.name} wapas Active ho gaya`);
+      }
+      saveData();
+      renderAll();
+    }
+
+    function toggleDriverSalary(driverId) {
+      const d = drivers.find(x => x.id === driverId);
+      if (!d) return;
+      d.salaryStatus = d.salaryStatus === 'Paid' ? 'Pending' : 'Paid';
+      saveData();
+      renderDrivers();
+      showToast(`${d.name} salary: ${d.salaryStatus}`);
+    }
+
+    function openAddStudentModal() {
+      document.getElementById('addStudentModal').classList.remove('hidden');
+    }
+
+    function closeAddStudentModal() {
+      document.getElementById('addStudentModal').classList.add('hidden');
+      document.getElementById('addStudentForm').reset();
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const newStudent = {
+        id: 's_' + Date.now(),
+        name: document.getElementById('form-name').value.trim(),
+        parentPhone: document.getElementById('form-phone').value.trim(),
+        school: document.getElementById('form-school').value.trim(),
+        timing: document.getElementById('form-timing').value,
+        driverId: document.getElementById('form-driver').value,
+        monthlyFee: parseInt(document.getElementById('form-fee').value, 10),
+        dueDate: parseInt(document.getElementById('form-due').value, 10),
+        status: 'Active',
+        feeStatus: 'Pending'
+      };
+      students.unshift(newStudent);
+      saveData();
+      closeAddStudentModal();
+      renderAll();
+      showToast(`${newStudent.name} add ho gaya!`);
+    }
+
+    function populateDriverDropdowns() {
+      const filterSel = document.getElementById('filter-driver');
+      const formSel = document.getElementById('form-driver');
+      const currentVal = filterSel.value;
+
+      filterSel.innerHTML = '<option value="all">All Drivers (Sabhi Van)</option>' +
+        drivers.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+      filterSel.value = currentVal || 'all';
+
+      formSel.innerHTML = drivers.map(d => `<option value="${d.id}">${d.name} (${d.vehicle})</option>`).join('');
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      renderDashboard();
+      renderStudents();
+      renderDrivers();
+      lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const activeStudents = students.filter(s => s.status === 'Active');
+      const paidStudents = activeStudents.filter(s => s.feeStatus === 'Paid');
+      const pendingStudents = activeStudents.filter(s => s.feeStatus === 'Pending');
+      const overdueStudents = pendingStudents.filter(s => isOverdue(s));
+
+      const collectedAmount = paidStudents.reduce((sum, s) => sum + s.monthlyFee, 0);
+      const pendingAmount = pendingStudents.reduce((sum, s) => sum + s.monthlyFee, 0);
+
+      document.getElementById('stat-total-students').textContent = activeStudents.length;
+      document.getElementById('stat-collected').textContent = formatINR(collectedAmount);
+      document.getElementById('stat-paid-count').textContent = `${paidStudents.length} students paid`;
+      document.getElementById('stat-pending').textContent = formatINR(pendingAmount);
+      document.getElementById('stat-pending-count').textContent = `${pendingStudents.length} students pending`;
+      document.getElementById('stat-overdue-count').textContent = overdueStudents.length;
+
+      const listEl = document.getElementById('dashboard-pending-list');
+      const displayList = dashFilter === 'overdue' ? overdueStudents : pendingStudents;
+
+      if (displayList.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-100">
+            <p class="text-2xl mb-1">🎉</p>
+            <p class="text-sm font-semibold text-slate-700">Sabhi fees clear hain!</p>
+            <p class="text-xs text-slate-400 mt-0.5">Is category mein koi pending student nahi hai.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = displayList.map(s => {
+        const overdue = isOverdue(s);
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border ${overdue ? 'border-rose-200 bg-rose-50/30' : 'border-slate-100'} shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h3 class="text-sm font-bold text-slate-800">${s.name}</h3>
+                  ${overdue
+                    ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">OVERDUE</span>'
+                    : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">PENDING</span>'}
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${s.school} • ${getDriverName(s.driverId)}</p>
+                <div class="mt-1.5">${getTimingBadge(s.timing)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-base font-extrabold text-slate-800">${formatINR(s.monthlyFee)}</p>
+                <p class="text-[11px] font-medium ${overdue ? 'text-rose-600' : 'text-slate-400'}">Due: ${s.dueDate}th</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="toggleFeeStatus('${s.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white text-xs font-semibold py-2 rounded-xl flex items-center justify-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                Mark Paid
+              </button>
+              <a href="${getWhatsAppLink(s)}" target="_blank" class="flex-1 bg-green-50 hover:bg-green-100 active:scale-95 transition text-green-700 border border-green-200 text-xs font-semibold py-2 rounded-xl flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                WhatsApp
+              </a>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderStudents() {
+      const search = document.getElementById('student-search').value.toLowerCase().trim();
+      const driverFilter = document.getElementById('filter-driver').value;
+      const timingFilter = document.getElementById('filter-timing').value;
+
+      const filtered = students.filter(s => {
+        if (s.status !== studentStatusFilter) return false;
+        if (studentPendingOnly && s.feeStatus !== 'Pending') return false;
+        if (driverFilter !== 'all' && s.driverId !== driverFilter) return false;
+        if (timingFilter !== 'all' && s.timing !== timingFilter) return false;
+        if (search) {
+          const match = s.name.toLowerCase().includes(search) ||
+                        s.school.toLowerCase().includes(search) ||
+                        s.parentPhone.includes(search);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('students-count-label').textContent = `Showing ${filtered.length} ${studentStatusFilter.toLowerCase()} student${filtered.length === 1 ? '' : 's'}`;
+
+      const listEl = document.getElementById('students-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-100">
+            <p class="text-sm font-semibold text-slate-600">Koi student nahi mila</p>
+            <p class="text-xs text-slate-400 mt-1">Filter change karein ya naya student add karein.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(s => {
+        const overdue = isOverdue(s);
+        const isPaid = s.feeStatus === 'Paid';
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm space-y-2.5 ${s.status === 'Left' ? 'opacity-75' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h3 class="text-sm font-bold text-slate-800 truncate">${s.name}</h3>
+                  ${s.status === 'Left'
+                    ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">LEFT</span>'
+                    : isPaid
+                      ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">PAID</span>'
+                      : overdue
+                        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">OVERDUE</span>'
+                        : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">PENDING</span>'}
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5 truncate">${s.school}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">🚐 ${getDriverName(s.driverId)} • 📞 ${s.parentPhone}</p>
+                <div class="mt-1.5">${getTimingBadge(s.timing)}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-base font-extrabold text-slate-800">${formatINR(s.monthlyFee)}</p>
+                <p class="text-[11px] text-slate-400">Due: ${s.dueDate}th</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
+              ${s.status === 'Active' ? `
+                <button onclick="toggleFeeStatus('${s.id}')" class="flex-1 text-xs font-semibold py-2 rounded-xl transition ${isPaid ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                  ${isPaid ? 'Mark Pending' : 'Mark Paid'}
+                </button>
+                <a href="${getWhatsAppLink(s)}" target="_blank" class="px-3 py-2 rounded-xl bg-green-50 text-green-700 border border-green-200 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                </a>
+                <button onclick="toggleStudentLeft('${s.id}')" title="Mark as Left" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
+                  Left
+                </button>
+              ` : `
+                <button onclick="toggleStudentLeft('${s.id}')" class="flex-1 text-xs font-semibold py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
+                  Restore to Active
+                </button>
+              `}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDrivers() {
+      const listEl = document.getElementById('drivers-list');
+      listEl.innerHTML = drivers.map(d => {
+        const driverStudents = students.filter(s => s.driverId === d.id && s.status === 'Active');
+        const collected = driverStudents.filter(s => s.feeStatus === 'Paid').reduce((sum, s) => sum + s.monthlyFee, 0);
+        const pending = driverStudents.filter(s => s.feeStatus === 'Pending').reduce((sum, s) => sum + s.monthlyFee, 0);
+        const pendingCount = driverStudents.filter(s => s.feeStatus === 'Pending').length;
+        const isSalaryPaid = d.salaryStatus === 'Paid';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">${d.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">🚐 ${d.vehicle}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isSalaryPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                Salary ${d.salaryStatus}
+              </span>
+            </div>
+
+            <!-- Route Fee Summary -->
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 text-center">
+              <div>
+                <p class="text-[10px] font-medium text-slate-500">Students</p>
+                <p class="text-sm font-bold text-slate-800">${driverStudents.length}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium text-slate-500">Collected</p>
+                <p class="text-sm font-bold text-emerald-600">${formatINR(collected)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium text-slate-500">Pending</p>
+                <p class="text-sm font-bold text-amber-600">${formatINR(pending)}</p>
+              </div>
+            </div>
+
+            <!-- Salary & Actions -->
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <p class="text-[11px] text-slate-400">Monthly Salary</p>
+                <p class="text-sm font-bold text-slate-800">${formatINR(d.salary)}</p>
+              </div>
+              <button onclick="toggleDriverSalary('${d.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${isSalaryPaid ? 'bg-slate-100 text-slate-600 hover:bg-slate-200' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+                ${isSalaryPaid ? 'Mark Pending' : 'Pay Salary'}
+              </button>
+            </div>
+
+            <button onclick="viewDriverPending('${d.id}')" class="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center justify-center gap-1 transition">
+              View Pending Students (${pendingCount})
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      populateDriverDropdowns();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
